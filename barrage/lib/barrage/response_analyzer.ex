@@ -3,7 +3,12 @@ defmodule Barrage.ResponseAnalyzer do
   Analyzes HTTP responses and determines if they should be reported.
   """
 
-  alias Barrage.TechnologyDetector
+  alias Barrage.{
+    TechnologyDetector,
+    VulnerabilityExposer,
+    VulnerabilityScanner,
+    CredentialFetcher
+  }
 
   @type analysis_result :: %{
           url: String.t(),
@@ -13,7 +18,10 @@ defmodule Barrage.ResponseAnalyzer do
           interesting: boolean(),
           technologies: list(atom()),
           file_type: atom(),
-          security_findings: list(atom())
+          security_findings: list(atom()),
+          vulnerabilities: list(VulnerabilityExposer.vulnerability_detail()),
+          active_vulnerabilities: list(VulnerabilityScanner.vulnerability_result()),
+          credential_data: CredentialFetcher.credential_data() | nil
         }
 
   @spec analyze(map(), map()) :: analysis_result()
@@ -24,6 +32,25 @@ defmodule Barrage.ResponseAnalyzer do
     file_type = detect_file_type(response)
     security_findings = detect_security_findings(response)
 
+    # Get detailed vulnerability analysis
+    vulnerabilities =
+      if config[:intelligent],
+        do: VulnerabilityExposer.analyze_vulnerabilities(response, config),
+        else: []
+
+    # Perform active vulnerability scanning if enabled
+    active_vulnerabilities =
+      if Map.get(config, :deep_scan, false) and response.status_code == 200,
+        do: VulnerabilityScanner.scan_url_for_vulnerabilities(response.url, config),
+        else: []
+
+    # Fetch credential data if it's a potentially sensitive file
+    credential_data =
+      if should_fetch_credentials?(response, file_type) and
+           Map.get(config, :fetch_credentials, false),
+         do: fetch_credential_data(response.url, config),
+         else: nil
+
     %{
       url: response.url,
       status_code: response.status_code,
@@ -33,7 +60,10 @@ defmodule Barrage.ResponseAnalyzer do
       interesting: is_interesting?(response),
       technologies: technologies,
       file_type: file_type,
-      security_findings: security_findings
+      security_findings: security_findings,
+      vulnerabilities: vulnerabilities,
+      active_vulnerabilities: active_vulnerabilities,
+      credential_data: credential_data
     }
   end
 
@@ -198,4 +228,25 @@ defmodule Barrage.ResponseAnalyzer do
 
   defp maybe_add_finding(findings, true, finding), do: [finding | findings]
   defp maybe_add_finding(findings, false, _finding), do: findings
+
+  defp should_fetch_credentials?(response, file_type) do
+    # Only fetch credentials for accessible files that might contain sensitive data
+    response.status_code == 200 and
+      file_type in [
+        :config,
+        :env_file,
+        :php_config,
+        :database_config,
+        :json_config,
+        :yaml_config,
+        :ini_file
+      ]
+  end
+
+  defp fetch_credential_data(url, config) do
+    case CredentialFetcher.fetch_and_analyze(url, config) do
+      {:ok, credential_data} -> credential_data
+      {:error, _reason} -> nil
+    end
+  end
 end

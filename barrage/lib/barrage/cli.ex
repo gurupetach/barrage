@@ -40,6 +40,22 @@ defmodule Barrage.CLI do
           long: "--quiet",
           help: "Suppress banner and errors",
           multiple: false
+        ],
+        detailed_vulns: [
+          short: "-d",
+          long: "--detailed-vulns",
+          help: "Show detailed vulnerability information for each finding",
+          multiple: false
+        ],
+        deep_scan: [
+          long: "--deep-scan",
+          help: "Enable deep vulnerability scanning (SQL injection, XSS, etc.)",
+          multiple: false
+        ],
+        fetch_credentials: [
+          long: "--fetch-credentials",
+          help: "Fetch and analyze exposed credential files",
+          multiple: false
         ]
       ],
       options: [
@@ -134,9 +150,12 @@ defmodule Barrage.CLI do
       user_agent: options.user_agent,
       verbose: flags.verbose,
       quiet: flags.quiet,
+      detailed_vulns: flags.detailed_vulns,
       intelligent: options.intelligent == "true",
       recursive: options.recursive == "true",
-      max_depth: options.max_depth
+      max_depth: options.max_depth,
+      deep_scan: flags.deep_scan,
+      fetch_credentials: flags.fetch_credentials
     }
 
     Scanner.run(config)

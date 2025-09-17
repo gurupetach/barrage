@@ -3,6 +3,8 @@ defmodule Barrage.HttpClient do
   HTTP client for making requests during directory brute-forcing.
   """
 
+  @behaviour Barrage.HttpClientBehaviour
+
   @type response :: %{
           status_code: integer(),
           headers: list(),

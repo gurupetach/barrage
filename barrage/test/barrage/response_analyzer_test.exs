@@ -23,6 +23,9 @@ defmodule Barrage.ResponseAnalyzerTest do
       assert result.file_type == :unknown
       # Security findings will include missing headers
       assert is_list(result.security_findings)
+      assert result.vulnerabilities == []
+      assert result.active_vulnerabilities == []
+      assert result.credential_data == nil
     end
 
     test "analyzes response with intelligent mode enabled" do
@@ -39,6 +42,9 @@ defmodule Barrage.ResponseAnalyzerTest do
       assert result.file_type == :php
       assert result.security_findings != []
       assert :config_file_exposure in result.security_findings
+      assert is_list(result.vulnerabilities)
+      assert result.active_vulnerabilities == []
+      assert result.credential_data == nil
     end
 
     test "detects security findings" do
