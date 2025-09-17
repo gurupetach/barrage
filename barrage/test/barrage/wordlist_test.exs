@@ -45,8 +45,11 @@ defmodule Barrage.WordlistTest do
       File.rm("/tmp/test_wordlist_with_dupes.txt")
     end
 
-    test "returns error for non-existent file" do
-      {:error, {:file_error, :enoent}} = Barrage.Wordlist.load("/non/existent/file.txt")
+    test "falls back to embedded wordlist for non-existent file" do
+      {:ok, words} = Barrage.Wordlist.load("/non/existent/file.txt")
+      # Should return the common wordlist as fallback
+      assert is_list(words)
+      assert length(words) > 0
     end
   end
 
@@ -114,8 +117,11 @@ defmodule Barrage.WordlistTest do
       assert count == 5
     end
 
-    test "returns error for non-existent file" do
-      {:error, _reason} = Barrage.Wordlist.count_words("/non/existent/file.txt")
+    test "falls back to embedded wordlist for non-existent file" do
+      {:ok, count} = Barrage.Wordlist.count_words("/non/existent/file.txt")
+      # Should return count from common wordlist as fallback
+      assert is_integer(count)
+      assert count > 0
     end
   end
 end

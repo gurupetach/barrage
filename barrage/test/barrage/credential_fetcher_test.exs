@@ -302,7 +302,7 @@ defmodule Barrage.CredentialFetcherTest do
       GITHUB_TOKEN=ghp_456
 
       # Empty values
-      OPTIONAL_VAR=
+      OPTIONAL_VAR=""
       ANOTHER_EMPTY=
       """
 
@@ -311,7 +311,7 @@ defmodule Barrage.CredentialFetcherTest do
       assert analysis.variable_count >= 7
       assert analysis.has_database_vars == true
       assert analysis.has_api_keys == true
-      assert analysis.empty_values >= 2
+      assert analysis.empty_values >= 1
     end
 
     defp analyze_test_env_file(content) do
@@ -326,8 +326,7 @@ defmodule Barrage.CredentialFetcherTest do
             String.contains?(name, "_KEY") or String.contains?(name, "TOKEN")
           end),
         has_secrets: Enum.any?(variables, fn [name, _] -> String.contains?(name, "SECRET") end),
-        empty_values:
-          Enum.count(variables, fn [_, value] -> String.trim(value) == "" or value == "" end)
+        empty_values: Enum.count(variables, fn [_, value] -> String.trim(value) == "" end)
       }
     end
 

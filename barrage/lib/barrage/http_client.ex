@@ -89,4 +89,14 @@ defmodule Barrage.HttpClient do
         0
     end
   end
+
+  def normalize_url(url) do
+    url = String.trim_trailing(url, "/")
+
+    if String.starts_with?(url, "http://") or String.starts_with?(url, "https://") do
+      url
+    else
+      "http://" <> url
+    end
+  end
 end

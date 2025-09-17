@@ -55,6 +55,10 @@ defmodule Barrage.EmbeddedWordlists do
   def get_wordlist("wordlists/" <> filename), do: get_wordlist(filename)
   def get_wordlist(_), do: @common_wordlist
 
+  def get_common_wordlist do
+    @common_wordlist
+  end
+
   def list_available_wordlists do
     [
       "common.txt",

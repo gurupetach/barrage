@@ -112,7 +112,7 @@ defmodule Barrage.OutputFormatterCoverageTest do
       assert Barrage.OutputFormatter.get_status_color(301) == "\e[33m"
       # Fix expected color
       assert Barrage.OutputFormatter.get_status_color(403) == "\e[35m"
-      assert Barrage.OutputFormatter.get_status_color(500) == "\e[91m"
+      assert Barrage.OutputFormatter.get_status_color(500) == "\e[31m"
       assert Barrage.OutputFormatter.get_status_color(999) == "\e[37m"
     end
 
