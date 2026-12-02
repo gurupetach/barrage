@@ -32,17 +32,23 @@ defmodule Barrage.ResponseAnalyzer do
     file_type = detect_file_type(response)
     security_findings = detect_security_findings(response)
 
+    # Only analyze responses for resources that actually exist (status is in the
+    # positive set, e.g. 200/301/403/500). Analyzing 404s produced one
+    # "missing headers"/"version disclosure" finding per non-existent path and
+    # drowned the real results.
+    found? = found_response?(response, config)
+
     # Get detailed vulnerability analysis
     vulnerabilities =
-      if config[:intelligent],
+      if config[:intelligent] && found?,
         do: VulnerabilityExposer.analyze_vulnerabilities(response, config),
         else: []
 
-    # Perform active vulnerability scanning if enabled. Run on 200 responses and
-    # on server errors (5xx), where injected payloads often surface stack traces
-    # and SQL errors.
+    # Perform active vulnerability scanning if enabled. Run on found 200
+    # responses and on server errors (5xx), where injected payloads often
+    # surface stack traces and SQL errors.
     active_vulnerabilities =
-      if Map.get(config, :deep_scan, false) and
+      if Map.get(config, :deep_scan, false) && found? &&
            (response.status_code == 200 or response.status_code >= 500),
         do: VulnerabilityScanner.scan_url_for_vulnerabilities(response.url, config),
         else: []
@@ -114,6 +120,18 @@ defmodule Barrage.ResponseAnalyzer do
 
       [] ->
         false
+    end
+  end
+
+  # A response counts as "found" when its status is in the configured positive
+  # set (e.g. 200/301/401/403/500). Falls back to "2xx/3xx/401/403/5xx" when the
+  # config doesn't carry the set.
+  defp found_response?(response, config) do
+    code = response.status_code
+
+    case Map.get(config, :status_codes) do
+      %MapSet{} = codes -> MapSet.member?(codes, code)
+      _ -> code in 200..399 or code in [401, 403] or code >= 500
     end
   end
 

@@ -378,6 +378,44 @@ defmodule Barrage.OutputFormatter do
         IO.puts("#{severity_color}• #{vuln.title} (CVSS: #{vuln.cvss_score}) - #{vuln.url}\e[0m")
       end)
     end
+
+    print_exposed_credentials(vulnerabilities)
+  end
+
+  # Show the ACTUAL exposed secrets, grouped by the URL that leaked them, so the
+  # site owner can see exactly what to rotate/close — not just a count.
+  defp print_exposed_credentials(vulnerabilities) do
+    credential_findings =
+      Enum.filter(vulnerabilities, &(&1.type == :credential_exposure))
+
+    if credential_findings != [] do
+      IO.puts("")
+      IO.puts("\e[31m🔑 EXPOSED CREDENTIALS — rotate/secure these immediately:\e[0m")
+      IO.puts("===============================================================")
+
+      credential_findings
+      |> Enum.group_by(& &1.url)
+      |> Enum.each(fn {url, findings} ->
+        secrets =
+          findings
+          |> Enum.flat_map(&Map.get(&1, :evidence, []))
+          |> Enum.uniq()
+
+        IO.puts("\e[33m• #{url}\e[0m")
+
+        secrets
+        |> Enum.take(20)
+        |> Enum.each(fn secret -> IO.puts("    \e[31m#{secret}\e[0m") end)
+
+        if length(secrets) > 20 do
+          IO.puts("    … and #{length(secrets) - 20} more")
+        end
+      end)
+
+      IO.puts("")
+      IO.puts("   → These values are visible to anyone who can reach the URL.")
+      IO.puts("   → Rotate every exposed secret and block public access to the file.")
+    end
   end
 
   defp format_vulnerability_type(type) do

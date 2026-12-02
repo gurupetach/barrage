@@ -125,11 +125,23 @@ defmodule Barrage.Scanner do
       # Always load ALL technology-specific wordlists for comprehensive coverage
       all_technology_words = load_all_technology_wordlists()
 
-      # Merge base words with all technology-specific words
-      all_words = (base_words ++ all_technology_words) |> Enum.uniq()
+      # Always probe a built-in security-audit path set so vulnerability
+      # detection is NOT limited to the user's wordlist. Barrage is a scanner,
+      # not just a brute-forcer: these high-signal sensitive paths (secrets,
+      # VCS metadata, backups, configs, debug/info endpoints, admin panels) are
+      # checked on every scan regardless of -w.
+      security_words = load_security_audit_words()
+
+      # Merge base words with technology and security-audit words
+      all_words = (base_words ++ all_technology_words ++ security_words) |> Enum.uniq()
 
       {:ok, all_words}
     end
+  end
+
+  defp load_security_audit_words() do
+    {:ok, words} = Wordlist.load("wordlists/security-audit.txt")
+    words
   end
 
   defp perform_initial_detection(url) do

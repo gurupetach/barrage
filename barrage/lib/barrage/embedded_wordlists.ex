@@ -5,6 +5,7 @@ defmodule Barrage.EmbeddedWordlists do
 
   # Embed all wordlist files at compile time
   @external_resource "wordlists/common.txt"
+  @external_resource "wordlists/security-audit.txt"
   @external_resource "wordlists/cms-drupal.txt"
   @external_resource "wordlists/cms-joomla.txt"
   @external_resource "wordlists/django-python.txt"
@@ -21,6 +22,7 @@ defmodule Barrage.EmbeddedWordlists do
   @external_resource "wordlists/wordpress.txt"
 
   @common_wordlist File.read!("wordlists/common.txt")
+  @security_audit File.read!("wordlists/security-audit.txt")
   @cms_drupal File.read!("wordlists/cms-drupal.txt")
   @cms_joomla File.read!("wordlists/cms-joomla.txt")
   @django_python File.read!("wordlists/django-python.txt")
@@ -37,6 +39,7 @@ defmodule Barrage.EmbeddedWordlists do
   @wordpress File.read!("wordlists/wordpress.txt")
 
   def get_wordlist("common.txt"), do: @common_wordlist
+  def get_wordlist("security-audit.txt"), do: @security_audit
   def get_wordlist("cms-drupal.txt"), do: @cms_drupal
   def get_wordlist("cms-joomla.txt"), do: @cms_joomla
   def get_wordlist("django-python.txt"), do: @django_python
@@ -62,6 +65,7 @@ defmodule Barrage.EmbeddedWordlists do
   def list_available_wordlists do
     [
       "common.txt",
+      "security-audit.txt",
       "cms-drupal.txt",
       "cms-joomla.txt",
       "django-python.txt",
