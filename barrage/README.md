@@ -2,6 +2,22 @@
 
 An intelligent, high-performance directory and file enumeration tool written in Elixir. Barrage combines Elixir's legendary concurrency with smart technology detection and comprehensive security analysis to deliver professional-grade web content discovery.
 
+## 👥 Who Barrage is for
+
+Barrage is built for **developers** and **cybersecurity professionals** — people
+who understand what active web scanning does and are authorized to run it. It is
+**not** a point-and-click tool for casual or unauthorized use.
+
+- **Penetration testers & red teams** — content discovery during authorized engagements.
+- **Security researchers & bug bounty hunters** — enumerating endpoints on in-scope targets.
+- **Developers & DevOps/DevSecOps** — auditing your *own* apps for exposed configs,
+  backups, debug endpoints, and leftover files before they reach production.
+- **Blue teams** — understanding what an attacker would surface on your infrastructure.
+
+Using it effectively assumes familiarity with HTTP, status codes, and web application
+structure — and, above all, that you have **explicit authorization** to scan the target
+(see the legal notice below).
+
 ## ⚖️ **LEGAL NOTICE - IMPORTANT**
 
 🚨 **This tool is for AUTHORIZED security testing and educational purposes ONLY.**
