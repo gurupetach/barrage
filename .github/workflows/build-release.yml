@@ -1,0 +1,94 @@
+name: Build release binaries
+
+# Builds self-contained releases of Barrage for Windows, Linux and macOS on
+# native runners for each OS. Each release bundles the Erlang runtime (ERTS),
+# so end users do NOT need Elixir or Erlang installed.
+#
+#   Windows: unzip, run  barrage.bat <url>
+#   Linux/macOS: untar,  ./barrage <url>
+#
+# Triggers:
+#   - manual run (Actions tab -> "Run workflow")
+#   - any push of a tag like v1.0.0 (also attaches archives to a GitHub Release)
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write # needed to create a Release on tag pushes
+
+jobs:
+  build:
+    name: ${{ matrix.target }}
+    runs-on: ${{ matrix.os }}
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: windows-x86_64
+            os: windows-latest
+          - target: linux-x86_64
+            os: ubuntu-latest
+          - target: macos-arm64
+            # Pinned (not macos-latest) to avoid unmapped-ImageOS issues in setup-beam.
+            os: macos-15
+
+    defaults:
+      run:
+        # The mix project lives in the barrage/ subdirectory of the repo.
+        working-directory: barrage
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Erlang/OTP and Elixir
+        uses: erlef/setup-beam@v1
+        with:
+          otp-version: "28"
+          elixir-version: "1.19"
+
+      - name: Install dependencies
+        run: mix deps.get --only prod
+        env:
+          MIX_ENV: prod
+
+      - name: Build release
+        run: mix release --overwrite
+        env:
+          MIX_ENV: prod
+
+      - name: Package release (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $out = "$env:GITHUB_WORKSPACE\barrage-${{ matrix.target }}.zip"
+          Compress-Archive -Path "_build\prod\rel\barrage\*" -DestinationPath $out -Force
+          Write-Host "Created $out"
+
+      - name: Package release (Unix)
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          # Belt-and-suspenders: ensure the launcher is executable in the archive.
+          chmod +x _build/prod/rel/barrage/barrage
+          out="$GITHUB_WORKSPACE/barrage-${{ matrix.target }}.tar.gz"
+          tar -czf "$out" -C _build/prod/rel/barrage .
+          echo "Created $out"
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: barrage-${{ matrix.target }}
+          path: barrage-${{ matrix.target }}.*
+          if-no-files-found: error
+
+      - name: Attach to GitHub Release (tag pushes only)
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: barrage-${{ matrix.target }}.*

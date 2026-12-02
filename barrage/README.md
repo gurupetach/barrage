@@ -71,30 +71,32 @@ mix escript.build
 > **Note:** the `./barrage` escript requires Erlang/OTP to be installed to run.
 > On Windows, invoke it as `escript barrage <target-url>`.
 
-### Windows (no Elixir/Erlang install required)
+### Prebuilt binaries (no Elixir/Erlang install required)
 
-For Windows users who don't have Elixir or Erlang installed, use the
-**self-contained release**, which bundles the Erlang runtime:
+For users who don't have Elixir or Erlang installed, use a **self-contained
+release**, which bundles the Erlang runtime. Prebuilt archives are produced by
+the *Build release binaries* GitHub Actions workflow and attached to each
+GitHub **Release** (also available as artifacts on the **Actions** tab):
 
-1. Download `barrage-windows-x86_64.zip` from the project's GitHub
-   **Releases** page (or from the **Actions** tab — the *Build Windows binary*
-   workflow uploads it as an artifact on every run).
-2. Unzip it anywhere.
-3. From a Command Prompt in the unzipped folder, run:
-   ```bat
-   barrage.bat <target-url>
-   ```
-   All the usual options work, e.g. `barrage.bat http://example.com -t 20 -v`.
+| Platform | Download | Run |
+|----------|----------|-----|
+| Windows (x86_64) | `barrage-windows-x86_64.zip` | unzip, then `barrage.bat <url>` |
+| Linux (x86_64)   | `barrage-linux-x86_64.tar.gz` | `tar xzf`, then `./barrage <url>` |
+| macOS (arm64)    | `barrage-macos-arm64.tar.gz` | `tar xzf`, then `./barrage <url>` |
 
-To build this release yourself (on a Windows machine with Elixir/OTP):
-```bat
-set MIX_ENV=prod
-mix release
+All the usual options work, e.g. `barrage.bat http://example.com -t 20 -v`
+(Windows) or `./barrage http://example.com -t 20 -v` (Linux/macOS).
+
+To build a release yourself (on a machine with Elixir/OTP for that platform):
+```bash
+MIX_ENV=prod mix release
 ```
-The output is under `_build\prod\rel\barrage\`; run `barrage.bat` from there.
+The output is under `_build/prod/rel/barrage/`; run the `barrage` launcher
+(`barrage.bat` on Windows) from there.
 
-> SmartScreen/antivirus may warn about an unsigned executable from an unknown
-> publisher — that's expected for an unsigned open-source build.
+> Windows SmartScreen or macOS Gatekeeper may warn about an unsigned binary from
+> an unknown publisher — that's expected for an unsigned open-source build. On
+> macOS you may need to allow it in *System Settings → Privacy & Security*.
 
 ## Usage
 
