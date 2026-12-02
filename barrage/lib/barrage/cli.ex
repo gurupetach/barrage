@@ -88,9 +88,14 @@ defmodule Barrage.CLI do
           value_name: "CODES",
           short: "-s",
           long: "--status-codes",
-          help: "Positive status codes (comma separated)",
+          help:
+            "Positive status codes (comma separated). Defaults cover success, " <>
+              "redirects, auth, and server/client errors (incl. 500) since error " <>
+              "pages often leak stack traces, SQL errors and config. Add 404 to " <>
+              "also report not-found responses.",
           parser: :string,
-          default: "200,204,301,302,307,401,403"
+          default:
+            "200,201,202,203,204,206,301,302,303,307,308,400,401,403,405,500,501,502,503"
         ],
         timeout: [
           value_name: "TIMEOUT",

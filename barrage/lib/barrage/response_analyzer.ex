@@ -38,9 +38,12 @@ defmodule Barrage.ResponseAnalyzer do
         do: VulnerabilityExposer.analyze_vulnerabilities(response, config),
         else: []
 
-    # Perform active vulnerability scanning if enabled
+    # Perform active vulnerability scanning if enabled. Run on 200 responses and
+    # on server errors (5xx), where injected payloads often surface stack traces
+    # and SQL errors.
     active_vulnerabilities =
-      if Map.get(config, :deep_scan, false) and response.status_code == 200,
+      if Map.get(config, :deep_scan, false) and
+           (response.status_code == 200 or response.status_code >= 500),
         do: VulnerabilityScanner.scan_url_for_vulnerabilities(response.url, config),
         else: []
 
