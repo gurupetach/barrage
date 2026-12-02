@@ -47,6 +47,7 @@ defmodule Barrage.WordlistTest do
 
     test "falls back to embedded wordlist for non-existent file" do
       {:ok, words} = Barrage.Wordlist.load("/non/existent/file.txt")
+      # Should return the common wordlist as fallback
       assert is_list(words)
       assert words != []
     end
@@ -118,6 +119,8 @@ defmodule Barrage.WordlistTest do
 
     test "falls back to embedded wordlist count for non-existent file" do
       {:ok, count} = Barrage.Wordlist.count_words("/non/existent/file.txt")
+      # Should return count from common wordlist as fallback
+      assert is_integer(count)
       assert count > 0
     end
   end

@@ -9,7 +9,15 @@ defmodule Barrage.MixProject do
       start_permanent: Mix.env() == :prod,
       deps: deps(),
       escript: escript(),
-      releases: releases()
+      releases: releases(),
+      test_coverage: [tool: ExCoveralls],
+      preferred_cli_env: [
+        coveralls: :test,
+        "coveralls.detail": :test,
+        "coveralls.post": :test,
+        "coveralls.html": :test,
+        "coveralls.json": :test
+      ]
     ]
   end
 
@@ -21,24 +29,15 @@ defmodule Barrage.MixProject do
     ]
   end
 
-  # Self-contained release (bundles ERTS) for distributing to users who do
-  # not have Erlang/Elixir installed, e.g. the Windows build produced by CI.
-  defp releases do
-    [
-      barrage: [
-        include_executables_for: [:unix, :windows],
-        applications: [barrage: :permanent]
-      ]
-    ]
-  end
-
   # Run "mix help deps" to learn about dependencies.
   defp deps do
     [
       {:httpoison, "~> 2.0"},
       {:optimus, "~> 0.4"},
       {:progress_bar, "~> 3.0"},
-      {:jason, "~> 1.4"}
+      {:jason, "~> 1.4"},
+      {:excoveralls, "~> 0.18", only: :test},
+      {:mox, "~> 1.0", only: :test}
     ]
   end
 
@@ -46,6 +45,18 @@ defmodule Barrage.MixProject do
     [
       main_module: Barrage.CLI,
       name: "barrage"
+    ]
+  end
+
+  # Self-contained release (bundles ERTS) for distributing to users who do
+  # not have Erlang/Elixir installed, e.g. the Windows/Linux/macOS builds
+  # produced by CI.
+  defp releases do
+    [
+      barrage: [
+        include_executables_for: [:unix, :windows],
+        applications: [barrage: :permanent]
+      ]
     ]
   end
 end

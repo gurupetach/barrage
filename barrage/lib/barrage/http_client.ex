@@ -3,6 +3,8 @@ defmodule Barrage.HttpClient do
   HTTP client for making requests during directory brute-forcing.
   """
 
+  @behaviour Barrage.HttpClientBehaviour
+
   @type response :: %{
           status_code: integer(),
           headers: list(),
@@ -85,6 +87,16 @@ defmodule Barrage.HttpClient do
 
       nil ->
         0
+    end
+  end
+
+  def normalize_url(url) do
+    url = String.trim_trailing(url, "/")
+
+    if String.starts_with?(url, "http://") or String.starts_with?(url, "https://") do
+      url
+    else
+      "http://" <> url
     end
   end
 end

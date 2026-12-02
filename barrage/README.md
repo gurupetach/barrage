@@ -61,27 +61,76 @@ structure — and, above all, that you have **explicit authorization** to scan t
 - **File Type Labels**: `[PHP]` `[JS]` `[JSON]` `[CFG]` for content classification
 - **Color-coded Results**: Status codes, technologies, and warnings with distinct colors
 
-## Installation & Building
+## Installation & Usage
 
-1. Clone the repository:
+### 🚀 **Quick Start**
+
+#### **Option 1: Download Binary (Requires Elixir)**
+
 ```bash
-git clone <repository-url>
+# Download the escript binary
+curl -L -o barrage https://github.com/gurupetach/barrage/releases/latest/download/barrage
+chmod +x barrage
+
+# Install Elixir if not already installed
+# Ubuntu/Debian:
+sudo apt install elixir
+# Or use official installer:
+# curl -fsSL https://install.elixir-lang.org | bash
+
+# Run the tool
+./barrage https://example.com
+```
+
+#### **Option 2: Use with Docker (No Local Installation)**
+
+```bash
+# Run with Docker (self-contained)
+docker run --rm -it elixir:1.14 bash -c "
+  curl -L -o barrage https://github.com/gurupetach/barrage/releases/latest/download/barrage &&
+  chmod +x barrage &&
+  echo 'I AGREE' | ./barrage https://example.com
+"
+```
+
+### 🛠️ **Building from Source**
+
+#### **Standard Build (Escript)**
+
+```bash
+# Clone and build
+git clone https://github.com/gurupetach/barrage.git
 cd barrage
-```
-
-2. Install dependencies:
-```bash
 mix deps.get
+MIX_ENV=prod mix escript.build
+./barrage https://example.com
 ```
 
-3. Build the executable:
+#### **Experimental: Standalone Binary (In Development)**
+
+⚠️ **Note**: Standalone binary support is experimental and has known HTTP client issues.
+
 ```bash
-mix escript.build
+# Prerequisites: Install Zig for cross-platform builds
+sudo snap install zig --classic
+
+# Build standalone version (has HTTP issues currently)
+git clone https://github.com/gurupetach/barrage.git
+cd barrage
+./build.sh --standalone-only
 ```
 
-4. Run the tool:
+### 🎯 **Build Script Options**
+
 ```bash
-./barrage <target-url>
+# Build escript (recommended and stable)
+./build.sh --escript-only
+
+# Build standalone binary (experimental)
+./build.sh --standalone-only
+
+# Build both versions
+./build.sh
 ```
 
 > **Note:** the `./barrage` escript requires Erlang/OTP to be installed to run.
@@ -324,31 +373,57 @@ mix test test/barrage/technology_detector_test.exs
 - **HTTP client tests** for reliable networking
 - **Wordlist processing tests** for file handling
 
-## 📦 **Binary Distribution**
+## 📦 **Binary Distribution & Architecture**
 
-### **For End Users (No Elixir Required)**
-Download the pre-built binary and run directly:
+### **Two Distribution Options**
 
-```bash
-# Download from releases
-curl -L -o barrage https://github.com/your-repo/releases/latest/download/barrage
-chmod +x barrage
+Barrage offers two build variants to suit different deployment scenarios:
 
-# Run immediately  
-./barrage https://example.com
-```
+#### **1. Escript Binary (Current Release)**
+- **Size**: ~2.4MB  
+- **Dependencies**: Requires Erlang/Elixir runtime installed
+- **Compatibility**: Systems with Elixir >= 1.14
+- **Status**: ✅ **Stable and fully functional**
+- **Advantages**:
+  - Reliable HTTP client handling
+  - Fast startup time
+  - Easy to modify and rebuild
+  - Battle-tested in production
 
-### **For Developers**
-Build from source for development and customization:
+#### **2. Standalone Binary (Experimental)**
+- **Size**: ~16MB
+- **Dependencies**: None - completely self-contained
+- **Runtime**: Embedded Erlang/Elixir runtime via Burrito
+- **Status**: ⚠️ **In development - has HTTP client issues**
+- **Compatibility**: Any Linux x86_64 system (when working)
+- **Current Issues**:
+  - HTTP client race conditions with concurrent requests
+  - ETS table initialization problems
+  - Not recommended for production use yet
 
-```bash
-git clone <repository-url>
-cd barrage
-mix deps.get
-mix compile
-mix escript.build
-./barrage --help
-```
+### **Cross-Platform Support**
+
+**Current Status:**
+- ✅ **Linux** (x86_64) - Escript version fully supported and stable
+- 🚧 **Windows/macOS** - Experimental Burrito support (in development)
+
+**For immediate cross-platform use:**
+- Use Docker containers with the escript version
+- Install Elixir on target systems
+- Wait for standalone binary fixes to be completed
+
+### **Technical Implementation**
+
+**Current (Stable):**
+- **Escript**: Elixir script with embedded bytecode and wordlists
+- **HTTP Client**: HTTPoison with hackney backend
+- **Concurrency**: Elixir Task-based concurrent scanning
+
+**Experimental (In Development):**
+- **Burrito**: Self-contained executables with embedded ERTS
+- **Static Linking**: No external library dependencies  
+- **Zig Build System**: Cross-platform compilation capabilities
+- **Issue**: HTTP client initialization in standalone environment
 
 ## Contributing
 
