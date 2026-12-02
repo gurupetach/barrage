@@ -3,7 +3,7 @@ defmodule Barrage.Wordlist do
   Wordlist loading and processing functionality.
   """
 
-  @spec load(String.t()) :: {:ok, list(String.t())} | {:error, term()}
+  @spec load(String.t()) :: {:ok, list(String.t())}
   def load(wordlist_path) do
     content =
       case File.read(wordlist_path) do

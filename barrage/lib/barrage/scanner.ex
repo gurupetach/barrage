@@ -199,10 +199,8 @@ defmodule Barrage.Scanner do
     |> Enum.flat_map(fn tech ->
       wordlist_path = TechnologyDetector.get_wordlist_for_technology(tech)
 
-      case Wordlist.load(wordlist_path) do
-        {:ok, words} -> words
-        {:error, _} -> []
-      end
+      {:ok, words} = Wordlist.load(wordlist_path)
+      words
     end)
     |> Enum.uniq()
   end
