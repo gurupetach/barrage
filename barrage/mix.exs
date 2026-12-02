@@ -8,14 +8,27 @@ defmodule Barrage.MixProject do
       elixir: "~> 1.18",
       start_permanent: Mix.env() == :prod,
       deps: deps(),
-      escript: escript()
+      escript: escript(),
+      releases: releases()
     ]
   end
 
   # Run "mix help compile.app" to learn about applications.
   def application do
     [
-      extra_applications: [:logger]
+      extra_applications: [:logger],
+      mod: {Barrage.Application, []}
+    ]
+  end
+
+  # Self-contained release (bundles ERTS) for distributing to users who do
+  # not have Erlang/Elixir installed, e.g. the Windows build produced by CI.
+  defp releases do
+    [
+      barrage: [
+        include_executables_for: [:unix, :windows],
+        applications: [barrage: :permanent]
+      ]
     ]
   end
 

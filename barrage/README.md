@@ -68,6 +68,34 @@ mix escript.build
 ./barrage <target-url>
 ```
 
+> **Note:** the `./barrage` escript requires Erlang/OTP to be installed to run.
+> On Windows, invoke it as `escript barrage <target-url>`.
+
+### Windows (no Elixir/Erlang install required)
+
+For Windows users who don't have Elixir or Erlang installed, use the
+**self-contained release**, which bundles the Erlang runtime:
+
+1. Download `barrage-windows-x86_64.zip` from the project's GitHub
+   **Releases** page (or from the **Actions** tab — the *Build Windows binary*
+   workflow uploads it as an artifact on every run).
+2. Unzip it anywhere.
+3. From a Command Prompt in the unzipped folder, run:
+   ```bat
+   barrage.bat <target-url>
+   ```
+   All the usual options work, e.g. `barrage.bat http://example.com -t 20 -v`.
+
+To build this release yourself (on a Windows machine with Elixir/OTP):
+```bat
+set MIX_ENV=prod
+mix release
+```
+The output is under `_build\prod\rel\barrage\`; run `barrage.bat` from there.
+
+> SmartScreen/antivirus may warn about an unsigned executable from an unknown
+> publisher — that's expected for an unsigned open-source build.
+
 ## Usage
 
 ### Basic Usage

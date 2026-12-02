@@ -1,0 +1,6 @@
+#!/bin/sh
+# Unix launcher for the self-contained Barrage release.
+# Forwards all arguments to the CLI via the release's `eval` command,
+# starting the application (and its deps, e.g. HTTP client) first.
+DIR="$(cd "$(dirname "$0")" && pwd)"
+exec "$DIR/bin/barrage" eval "Application.ensure_all_started(:barrage); Barrage.CLI.main(System.argv())" "$@"
