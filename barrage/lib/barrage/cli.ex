@@ -153,10 +153,13 @@ defmodule Barrage.CLI do
     IO.puts("")
 
     consent =
-      IO.gets("Type 'I AGREE' to proceed, or anything else to exit: ")
-      |> String.trim()
+      case IO.gets("Do you confirm? [y/N]: ") do
+        input when is_binary(input) -> String.downcase(String.trim(input))
+        # :eof (no TTY / closed stdin) or {:error, _}: treat as no consent
+        _ -> ""
+      end
 
-    unless String.upcase(consent) == "I AGREE" do
+    unless consent in ["y", "yes"] do
       IO.puts("")
       IO.puts("❌ Scanning cancelled - No consent provided")
       IO.puts("Exiting to prevent unauthorized use...")
