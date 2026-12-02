@@ -46,8 +46,16 @@ structure — and, above all, that you have **explicit authorization** to scan t
 ### 🧠 **Intelligent Scanning**
 - **Automatic Technology Detection**: Identifies frameworks (Phoenix, Laravel, WordPress, Django, React, Vue, Node.js)
 - **Comprehensive Wordlist Coverage**: Always uses ALL technology-specific wordlists for maximum coverage
-- **Security Vulnerability Detection**: Finds exposed configs, backups, errors, and sensitive files
+- **Built-in Security Probes**: Always checks a built-in `security-audit` path set (secrets, VCS metadata, backups, configs, debug/info endpoints, admin panels) on every scan — vulnerability detection is **not limited to your `-w` wordlist**
 - **File Type Recognition**: Automatically categorizes discovered content
+
+### 🔎 **Vulnerability Detection**
+- **Exposed Credentials — revealed**: surfaces the *actual leaked secret values* (grouped by URL in an `EXPOSED CREDENTIALS` section) so you know exactly what to rotate. Parses env/YAML, PHP `define()`, JSON, and .NET connection strings, and recognizes AWS/GitHub/Stripe/SendGrid/JWT/PEM key shapes
+- **Database Error Disclosure**: identifies the leaking engine (MySQL, PostgreSQL, Oracle, MS SQL Server, SQLite, SQLSTATE) from error signatures in responses
+- **Config / backup / VCS exposure**: `.env`, `wp-config.php`, `.git/config`, `backup.sql`, open directory listings, and more
+- **Misconfiguration checks**: missing security headers, insecure session cookies, version/banner disclosure
+- **Error-status aware**: reports and analyzes `5xx` responses (incl. `500`) — error pages leak the most
+- **Low false-positive active scan** (`--deep-scan`): injection findings require strong, baseline-aware evidence
 
 ### ⚡ **High Performance**
 - **Massive Concurrency**: Leverages Elixir's actor model for thousands of concurrent requests
@@ -235,10 +243,14 @@ OPTIONS:
     -w, --wordlist       Path to wordlist file (default: wordlists/common.txt)
     -t, --threads        Number of concurrent threads (default: 10)
     -x, --extensions     File extensions to search for (comma separated)
-    -s, --status-codes   HTTP status codes to display (default: 200,204,301,302,307,401,403)
+    -s, --status-codes   Status codes to report (default covers success, redirects,
+                         auth and client/server errors incl. 500; add 404 to also
+                         report not-found responses)
     --timeout            HTTP timeout in seconds (default: 10)
     -a, --user-agent     Custom User-Agent string (default: Barrage/0.1.0)
     --intelligent        Enable intelligent scanning with technology detection (default: true)
+    --deep-scan          Enable active vulnerability scanning (injection probes); default: false
+    --fetch-credentials  Fetch and analyze sensitive files for exposed credentials; default: false
     -r, --recursive      Enable recursive directory scanning (default: false)
     --max-depth          Maximum recursion depth for recursive scanning (default: 3)
 ```
