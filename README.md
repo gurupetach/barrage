@@ -36,8 +36,11 @@ Requires Elixir/OTP (see [`.tool-versions`](.tool-versions)).
 cd barrage
 mix deps.get
 mix escript.build
-./barrage http://localhost:4000 -t 20 -v
+./barrage https://example.com -t 20 -v
 ```
+
+> Only scan sites you own or are authorized to test. `example.com` is a
+> reserved documentation domain used here as a placeholder.
 
 ## 📖 Documentation
 
