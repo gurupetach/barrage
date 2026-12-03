@@ -1,11 +1,11 @@
 name: Build release binaries
 
-# Builds self-contained releases of Barrage for Windows, Linux and macOS on
-# native runners for each OS. Each release bundles the Erlang runtime (ERTS),
-# so end users do NOT need Elixir or Erlang installed.
+# Builds self-contained releases of Barrage for Windows and Linux on native
+# runners for each OS. Each release bundles the Erlang runtime (ERTS), so end
+# users do NOT need Elixir or Erlang installed.
 #
 #   Windows: unzip, run  barrage.bat <url>
-#   Linux/macOS: untar,  ./barrage <url>
+#   Linux:   untar,  ./barrage <url>
 #
 # Triggers:
 #   - manual run (Actions tab -> "Run workflow")
@@ -33,9 +33,6 @@ jobs:
             os: windows-latest
           - target: linux-x86_64
             os: ubuntu-latest
-          - target: macos-arm64
-            # Pinned (not macos-latest) to avoid unmapped-ImageOS issues in setup-beam.
-            os: macos-15
 
     defaults:
       run:
